@@ -407,9 +407,10 @@ img {
     max-width: 900px;
     margin: 40px auto 0;
     padding: 20px 0;
+    place-items: left;
 }
 
-.timeline-line {
+/* .timeline-line {
     position: absolute;
     left: 50%;
     top: 0;
@@ -452,7 +453,7 @@ img {
     color: var(--accent-gold);
     display: block;
     margin-bottom: 8px;
-}
+} */
 
 .grid-importance { grid-template-columns: repeat(3, 1fr); }
 
@@ -620,4 +621,123 @@ img {
     .hero-section { min-height: auto; padding-top: 40px; }
     .hero-container { padding: 40px 0 90px; }
     .hero-hud-container { width: 290px; }
+}
+
+/* ==========================================================================
+   الحل النهائي والأكيد للخط الزمني باستخدام Flexbox
+   ========================================================================== */
+
+.timeline-container {
+    position: relative;
+    max-width: 1000px;
+    margin: 60px auto 0;
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center; /* يضمن سنترة الحاوية بأكملها */
+}
+
+/* الخط العمودي في المنتصف تماماً */
+.timeline-line {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--timeline-track);
+    transform: translateX(-50%);
+    z-index: 1;
+}
+
+/* كل عنصر يأخذ العرض الكامل للحاوية ليتحكم في توزيع محتواه */
+.timeline-item {
+    position: relative;
+    width: 100%;
+    display: flex;
+    padding: 20px 0;
+    margin: 10px 0;
+    z-index: 2;
+}
+
+/* الكروت اليسرى (1 و 3): تدفع المحتوى لجهة اليسار (قبل المنتصف) */
+.timeline-item.left {
+    justify-content: flex-start;
+    padding-right: 50%; /* تحجز النصف الأيمن تماماً */
+}
+
+/* الكروت اليمنى (2 و 4): تدفع المحتوى لجهة اليمين (بعد المنتصف) */
+.timeline-item.right {
+    justify-content: flex-end;
+    padding-left: 50%; /* تحجز النصف الأيسر تماماً */
+}
+
+/* تنسيق الكرت الموحد */
+.timeline-content-card {
+    padding: 28px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    box-shadow: 0 10px 30px var(--card-shadow);
+    width: 100%;
+    max-width: 420px; /* حجم ثابت ومناسب للكروت */
+    box-sizing: border-box;
+}
+
+/* محاذاة الكروت لتقترب من الخط تماماً وتترك مسافة أمان صغيرة (40px) */
+.timeline-item.left .timeline-content-card {
+    margin-right: 40px;
+    margin-left: auto; /* تدفع الكرت ليلتصق بالمنتصف من جهة اليسار */
+    text-align: right;
+}
+
+.timeline-item.right .timeline-content-card {
+    margin-left: 40px;
+    margin-right: auto; /* تدفع الكرت ليلتصق بالمنتصف من جهة اليمين */
+    text-align: left;
+}
+
+/* ضبط النقاط لتكون في المنتصف الرياضي تماماً فوق الخط */
+.timeline-dot {
+    position: absolute;
+    top: 38px;
+    left: 50%; /* ثابتة في المنتصف لكل الكروت */
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--bg-main);
+    border: 3px solid var(--accent-gold);
+    z-index: 5;
+    transform: translateX(-50%); /* يضمن السنترة الدقيقة */
+}
+
+/* إلغاء أي إزاحات جانبية قديمة للنقاط */
+.timeline-item.left .timeline-dot,
+.timeline-item.right .timeline-dot {
+    left: 50% !important;
+    right: auto !important;
+}
+
+@media (max-width: 1024px) {
+    .timeline-line {
+        left: 30px;
+        transform: none;
+    }
+    
+    .timeline-item {
+        padding-left: 60px !important;
+        padding-right: 20px !important;
+        justify-content: flex-start !important;
+    }
+    
+    .timeline-content-card {
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        max-width: 100%;
+        text-align: left !important;
+    }
+    
+    .timeline-dot {
+        left: 30px !important;
+        transform: translateX(-50%);
+    }
 }
